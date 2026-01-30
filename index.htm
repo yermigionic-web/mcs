@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Offside Trap | Sloan Profile</title>
+    <style>
+        :root {
+            --primary-gold: #e2b15a;
+            --bg-dark: #0d1117;
+            --panel-bg: rgba(30, 35, 45, 0.85);
+            --accent-blue: #5baede;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            /* 맨체스터의 비 내리는 밤 느낌의 배경색 */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #eee;
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card-container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px); /* 반투명 효과 */
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: row; /* 데스크탑 기본 */
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin: 20px 0;
+        }
+
+        /* 모바일 대응: 세로 배치 */
+        @media (max-width: 768px) {
+            .card-container {
+                flex-direction: column;
+            }
+        }
+
+        /* 캐릭터 이미지 섹션 */
+        .char-visual {
+            flex: 1;
+            background: #161b22;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+            min-height: 350px;
+        }
+
+        .char-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* GitHub 이미지가 들어갈 자리 */
+        }
+
+        /* 대화창 및 정보 섹션 */
+        .char-content {
+            flex: 1.2;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .location-tag {
+            font-size: 0.8rem;
+            color: var(--primary-gold);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: #fff;
+        }
+
+        .dialogue-box {
+            background: rgba(0,0,0,0.3);
+            border-left: 3px solid var(--primary-gold);
+            padding: 15px;
+            margin: 20px 0;
+            min-height: 80px;
+            font-style: italic;
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        /* 인터랙션 버튼 세트 */
+        .interaction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            background: transparent;
+            border: 1px solid var(--primary-gold);
+            color: var(--primary-gold);
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover {
+            background: var(--primary-gold);
+            color: #000;
+        }
+
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+        /* --- 추가된 소개 파트 스타일 --- */
+        .bio-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2); /* 은은한 점선 구분선 */
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .bio-header {
+            font-size: 0.75rem;
+            color: #7d8590;
+            font-family: 'Courier New', monospace; /* 타자기 느낌 폰트 */
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 상세 프로필 그리드 (나이, 직업 등) */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .profile-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-label {
+            font-size: 0.75rem;
+            color: var(--primary-gold);
+            margin-bottom: 3px;
+        }
+
+        .profile-value {
+            color: #eee;
+        }
+
+        /* 줄글 스토리 영역 */
+        .story-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #b0b6c1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 2px solid var(--accent-blue); /* 파란색 포인트 라인 */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="char-visual">
+            <img id="charImage" src="https://raw.githubusercontent.com/yermigionic-web/E/refs/heads/main/KakaoTalk_20260130_210446451.jpg" alt="Character">
+        </div>
+
+        <div class="char-content">
+            <div class="location-tag">📍 The Offside Trap, MANCHESTER</div>
+            <h1 id="charName">슬론 워커 (Sloane Walker)</h1>
+            
+            <div class="dialogue-box" id="dialogueText">
+                "What's good, Love? Sip it slow. It's not a race." (어서 와, 자기. 천천히 마셔요. 급할 거 없으니까.)
+            </div>
+
+            <div class="interaction-grid">
+                <button class="btn-action" onclick="interact('talk')">💬 카드 주기</button>
+                <button class="btn-action" onclick="interact('drink')">☕ 저 처음이에요</button>
+                <button class="btn-action" onclick="interact('listen')">🎧 음악 바꾸기</button>
+                <button class="btn-action" onclick="interact('observe')">🔍 관찰하기</button>
+                
+            </div>
+            
+            <div class="bio-section">
+                <div class="bio-header">A page of Sloane Walker</div>
+                
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <span class="profile-label">OCCUPATION</span>
+                        <span class="profile-value">The offside Trap의 올타임 바텐더</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">AGE</span>
+                        <span class="profile-value">31세</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">HEIGHT</span>
+                        <span class="profile-value">168cm</span>
+                    </div>
+                    <div class="profile-item">
+                        <span class="profile-label">MOOD</span>
+                        <span class="profile-value">나른함, 시금털털함</span>
+                    </div>
+                </div>
+
+                <div class="story-text">
+                    "Slow down. Drinks never run away."<br><br>
+                    그녀는 매우 바쁩니다. 그러니까 매우 매우 매우 바쁩니다. 당신과 대화하면서도 끝없이 럼 앤 코크라든가 럼 앤 진저라든가 하는 것들을 제작하고 있으니 대화가 쉽지만은 않겠네요.<br>펍 바깥에서 그녀를 만나려면 선약이 필요하다는 점을 잊지 마세요. 그렇지 않으면... 10초 내로 도망가는 슬론 워커 따위의 진귀한 구경을 할 수 있을지도!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function interact(type) {
+            const display = document.getElementById('dialogueText');
+            
+            if(type === 'talk') {
+                display.innerText = '"Alright. Open or closed on this, Love?" (알았어. 이름으로 달아 둘래요, 아니면 이 잔만?)';
+            } else if(type === 'drink') {
+                display.innerText = '"And let me see that ID before you touch anything. Rest assured, they say." (그럼 아무것도 손대지 말고 신분증부터 먼저 봅시다. 확신이 필요하다고들 하잖아요.)';
+            } else if(type === 'listen') {
+                display.innerText = '"Currently not accepting song request. Part of the rule. Well, almost."(음악 신청은 안 받고 있는데요. 그게 규칙이라. 뭐, 거의.)';
+            } else if(type === 'observe') {
+                display.innerText = '슬론은 바빠 보입니다. 손이 빠르게 움직이는데도 평정을 잃지 않는 태도가 눈에 띄어요.';
+            }
+        }
+    </script>
+</body>
+</html>
