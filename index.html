@@ -1,259 +1,1151 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Offside Trap | Sloan Profile</title>
-    <style>
-        :root {
-            --primary-gold: #e2b15a;
-            --bg-dark: #0d1117;
-            --panel-bg: rgba(30, 35, 45, 0.85);
-            --accent-blue: #5baede;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Offside Trap</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@1.601/neodgm/style.css">
+  <style>
+    :root {
+      --ink: #0c1016;
+      --slate: #1a2230;
+      --panel: #243044;
+      --brick: #9a2f2f;
+      --brick-lit: #c4453a;
+      --amber: #e6b35a;
+      --amber-dim: #a87a2e;
+      --mist: #9eb0c8;
+      --paper: #e8e2d4;
+      --rain: #5a7a9a;
+      --glass: rgba(180, 210, 230, 0.25);
+      --pixel: 4px;
+      --font: "NeoDunggeunmo", "Courier New", monospace;
+    }
 
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-dark);
-            /* 맨체스터의 비 내리는 밤 느낌의 배경색 */
-            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
-                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: #eee;
-            font-family: 'Pretendard', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .card-container {
-            width: 90%;
-            max-width: 800px;
-            background: var(--panel-bg);
-            backdrop-filter: blur(10px); /* 반투명 효과 */
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            display: flex;
-            flex-direction: row; /* 데스크탑 기본 */
-            overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            margin: 20px 0;
-        }
+    html, body {
+      min-height: 100%;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font);
+      font-size: 18px;
+      line-height: 1.55;
+      image-rendering: pixelated;
+      overflow-x: hidden;
+    }
 
-        /* 모바일 대응: 세로 배치 */
-        @media (max-width: 768px) {
-            .card-container {
-                flex-direction: column;
-            }
-        }
+    body {
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(154, 47, 47, 0.28), transparent 45%),
+        radial-gradient(ellipse at 80% 100%, rgba(90, 122, 154, 0.22), transparent 50%),
+        linear-gradient(180deg, #0a0e14 0%, #141c28 45%, #0c1016 100%);
+    }
 
-        /* 캐릭터 이미지 섹션 */
-        .char-visual {
-            flex: 1;
-            background: #161b22;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-            position: relative;
-            min-height: 350px;
-        }
+    /* rain overlay */
+    .rain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.18;
+      background-image:
+        repeating-linear-gradient(
+          105deg,
+          transparent 0,
+          transparent 8px,
+          rgba(180, 200, 220, 0.08) 8px,
+          rgba(180, 200, 220, 0.08) 9px
+        );
+      animation: rain-drift 1.2s linear infinite;
+    }
 
-        .char-visual img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            /* GitHub 이미지가 들어갈 자리 */
-        }
+    @keyframes rain-drift {
+      from { background-position: 0 0; }
+      to { background-position: 12px 40px; }
+    }
 
-        /* 대화창 및 정보 섹션 */
-        .char-content {
-            flex: 1.2;
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-        }
+    .app {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
 
-        .location-tag {
-            font-size: 0.8rem;
-            color: var(--primary-gold);
-            letter-spacing: 2px;
-            margin-bottom: 5px;
-        }
+    .screen { display: none; width: 100%; max-width: 720px; }
+    .screen.active { display: block; animation: scene-in 0.45s ease-out; }
 
-        h1 {
-            margin: 0;
-            font-size: 2rem;
-            color: #fff;
-        }
+    @keyframes scene-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
 
-        .dialogue-box {
-            background: rgba(0,0,0,0.3);
-            border-left: 3px solid var(--primary-gold);
-            padding: 15px;
-            margin: 20px 0;
-            min-height: 80px;
-            font-style: italic;
-            color: #ccc;
-            line-height: 1.5;
-        }
+    .pixel-panel {
+      background: var(--slate);
+      border: var(--pixel) solid #3a4a62;
+      box-shadow:
+        0 0 0 var(--pixel) #0a0e14,
+        8px 8px 0 #05070b,
+        inset 0 0 0 2px rgba(230, 179, 90, 0.12);
+      padding: 28px 24px;
+      position: relative;
+    }
 
-        /* 인터랙션 버튼 세트 */
-        .interaction-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: auto;
-        }
+    .pixel-panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--brick) 0 12px,
+        var(--amber-dim) 12px 16px,
+        var(--slate) 16px 28px
+      );
+    }
 
-        .btn-action {
-            background: transparent;
-            border: 1px solid var(--primary-gold);
-            color: var(--primary-gold);
-            padding: 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.9rem;
-        }
+    .tag {
+      color: var(--amber);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
 
-        .btn-action:hover {
-            background: var(--primary-gold);
-            color: #000;
-        }
+    .hint {
+      color: var(--mist);
+      font-size: 0.85rem;
+      margin-top: 16px;
+      text-align: center;
+    }
 
-        .btn-action:active {
-            transform: scale(0.95);
-        }
-        /* --- 추가된 소개 파트 스타일 --- */
-        .bio-section {
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px dashed rgba(255, 255, 255, 0.2); /* 은은한 점선 구분선 */
-            animation: fadeIn 1s ease-in-out;
-        }
+    /* —— SPLASH —— */
+    #screen-splash {
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
 
-        .bio-header {
-            font-size: 0.75rem;
-            color: #7d8590;
-            font-family: 'Courier New', monospace; /* 타자기 느낌 폰트 */
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 48px 20px;
+    }
 
-        /* 상세 프로필 그리드 (나이, 직업 등) */
-        .profile-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-            font-size: 0.9rem;
-        }
+    .logo-mark {
+      width: min(240px, 70vw);
+      height: auto;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      display: grid;
+      place-items: center;
+      position: relative;
+      padding: 12px;
+    }
 
-        .profile-item {
-            display: flex;
-            flex-direction: column;
-        }
+    .logo-mark .ph {
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
 
-        .profile-label {
-            font-size: 0.75rem;
-            color: var(--primary-gold);
-            margin-bottom: 3px;
-        }
+    .logo-mark img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 220px;
+      image-rendering: auto;
+      filter:
+        drop-shadow(0 0 4px rgba(230, 179, 90, 0.95))
+        drop-shadow(0 0 14px rgba(230, 179, 90, 0.65))
+        drop-shadow(0 0 28px rgba(196, 69, 58, 0.45))
+        drop-shadow(0 0 42px rgba(90, 174, 220, 0.25));
+      animation: neon-pulse 2.4s ease-in-out infinite;
+    }
 
-        .profile-value {
-            color: #eee;
-        }
+    @keyframes neon-pulse {
+      0%, 100% {
+        filter:
+          drop-shadow(0 0 4px rgba(230, 179, 90, 0.95))
+          drop-shadow(0 0 14px rgba(230, 179, 90, 0.65))
+          drop-shadow(0 0 28px rgba(196, 69, 58, 0.45))
+          drop-shadow(0 0 42px rgba(90, 174, 220, 0.25));
+        transform: scale(1);
+      }
+      50% {
+        filter:
+          drop-shadow(0 0 6px rgba(255, 210, 120, 1))
+          drop-shadow(0 0 22px rgba(230, 179, 90, 0.85))
+          drop-shadow(0 0 40px rgba(196, 69, 58, 0.55))
+          drop-shadow(0 0 56px rgba(90, 174, 220, 0.35));
+        transform: scale(1.02);
+      }
+    }
 
-        /* 줄글 스토리 영역 */
-        .story-text {
-            font-size: 0.95rem;
-            line-height: 1.7;
-            color: #b0b6c1;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 2px solid var(--accent-blue); /* 파란색 포인트 라인 */
-        }
+    .logo-title {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      color: var(--paper);
+      text-shadow: 3px 3px 0 #05070b;
+      letter-spacing: 0.04em;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    .logo-sub {
+      color: var(--brick-lit);
+      font-size: 0.95rem;
+    }
+
+    .blink {
+      animation: blink 1.1s steps(1) infinite;
+      color: var(--amber);
+      margin-top: 28px;
+      font-size: 0.95rem;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .manchester-strip {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 2px solid #3a4a62;
+      padding: 4px 10px;
+      color: var(--mist);
+      font-size: 0.72rem;
+      background: rgba(0,0,0,0.25);
+    }
+
+    /* —— ORDER —— */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+
+    .menu-card {
+      appearance: none;
+      font: inherit;
+      text-align: left;
+      color: var(--paper);
+      background: #151c28;
+      border: 3px solid #3a4a62;
+      padding: 16px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+    }
+
+    .menu-card:hover,
+    .menu-card:focus-visible {
+      border-color: var(--amber);
+      background: #1c2738;
+      outline: none;
+    }
+
+    .menu-card:active { transform: translate(2px, 2px); }
+
+    .menu-card .en {
+      display: block;
+      color: var(--amber);
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .menu-card .ko {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .menu-card .desc {
+      color: var(--mist);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    /* —— DIALOGUE —— */
+    .dialogue-layout {
+      display: grid;
+      gap: 16px;
+    }
+
+    .portrait {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background:
+        linear-gradient(180deg, #1a2230 0%, #121820 100%);
+      border: var(--pixel) solid #3a4a62;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portrait .ph-label {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .portrait .ph-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      image-rendering: auto;
+      display: block;
+    }
+
+    .portrait .neon {
+      position: absolute;
+      inset: auto 10% 12% 10%;
+      height: 18%;
+      background: linear-gradient(90deg, transparent, rgba(154,47,47,0.35), transparent);
+      filter: blur(2px);
+    }
+
+    .textbox {
+      background: #0e1420;
+      border: 3px solid var(--amber-dim);
+      padding: 18px 16px 14px;
+      min-height: 120px;
+      position: relative;
+    }
+
+    .textbox .speaker {
+      position: absolute;
+      top: -12px;
+      left: 12px;
+      background: var(--brick);
+      color: var(--paper);
+      padding: 2px 10px;
+      font-size: 0.78rem;
+      border: 2px solid #5a1a1a;
+    }
+
+    .textbox .line {
+      color: var(--paper);
+      white-space: pre-wrap;
+    }
+
+    .textbox .continue {
+      text-align: right;
+      color: var(--amber);
+      font-size: 0.8rem;
+      margin-top: 14px;
+      animation: blink 1.1s steps(1) infinite;
+    }
+
+    .textbox.clickable { cursor: pointer; }
+
+    /* —— MIX —— */
+    #screen-mix .pixel-panel {
+      background:
+        linear-gradient(180deg, rgba(20,28,40,0.92), rgba(12,16,22,0.96)),
+        repeating-linear-gradient(
+          90deg,
+          #2a1a14 0 28px,
+          #231610 28px 56px
+        );
+    }
+
+    .mix-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .recipe-box {
+      background: rgba(0,0,0,0.35);
+      border: 2px dashed var(--amber-dim);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--mist);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .recipe-box strong {
+      color: var(--amber);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .recipe-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .step-pill {
+      border: 2px solid #3a4a62;
+      padding: 2px 8px;
+      color: var(--paper);
+      font-size: 0.75rem;
+    }
+
+    .step-pill.done {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(230, 179, 90, 0.12);
+    }
+
+    .step-pill.current {
+      border-color: var(--brick-lit);
+      color: #fff;
+      box-shadow: 0 0 0 1px var(--brick-lit);
+    }
+
+    .cabinet {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background:
+        linear-gradient(#3a2a20, #2a1c16);
+      border: 4px solid #1a100c;
+      padding: 14px 12px 18px;
+      box-shadow: inset 0 8px 0 rgba(0,0,0,0.35);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .cabinet { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .bottle-btn {
+      appearance: none;
+      background: transparent;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 6px 2px;
+      font: inherit;
+      color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, border-color 0.15s, opacity 0.2s;
+    }
+
+    .bottle-btn:hover:not(:disabled),
+    .bottle-btn:focus-visible:not(:disabled) {
+      border-color: var(--amber);
+      outline: none;
+    }
+
+    .bottle-btn:active:not(:disabled) { transform: translateY(2px); }
+    .bottle-btn:disabled { opacity: 0.35; cursor: default; }
+    .bottle-btn.wrong {
+      animation: shake 0.35s ease;
+      border-color: var(--brick-lit);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .bottle-btn .label {
+      font-size: 0.68rem;
+      color: var(--mist);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .bar-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    @media (max-width: 520px) {
+      .bar-top { grid-template-columns: 1fr; }
+    }
+
+    .glass-stage {
+      background: #101820;
+      border: 3px solid #3a4a62;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: 180px;
+      position: relative;
+    }
+
+    .glass-stage.complete {
+      border-color: var(--amber);
+      box-shadow: 0 0 24px rgba(230, 179, 90, 0.25);
+    }
+
+    .mix-feedback {
+      color: var(--mist);
+      font-size: 0.85rem;
+      margin-top: 12px;
+      min-height: 1.4em;
+    }
+
+    .mix-feedback.err { color: var(--brick-lit); }
+    .mix-feedback.ok { color: var(--amber); }
+
+    /* glass SVG fill animation */
+    .drink-glass { width: 90px; height: 140px; }
+
+    .complete-burst {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(12, 16, 22, 0.55);
+      color: var(--amber);
+      font-size: 1.1rem;
+      text-align: center;
+      animation: burst-in 0.5s ease;
+    }
+
+    .glass-stage.complete .complete-burst { display: grid; }
+
+    @keyframes burst-in {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* —— PROFILE —— */
+    .profile-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .profile-hero {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 560px) {
+      .profile-hero { grid-template-columns: 1fr; }
+    }
+
+    .profile-art {
+      background: #121820;
+      border: var(--pixel) solid #3a4a62;
+      min-height: 200px;
+      max-height: 280px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--mist);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 0;
+    }
+
+    .profile-art img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      object-position: center top;
+      image-rendering: auto;
+    }
+
+    .profile-meta h1 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    .profile-meta .aka {
+      color: var(--amber);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: rgba(0,0,0,0.28);
+      border-left: 3px solid var(--brick);
+      padding: 8px 10px;
+    }
+
+    .stat .k {
+      display: block;
+      color: var(--amber);
+      font-size: 0.7rem;
+      margin-bottom: 2px;
+    }
+
+    .stat .v { font-size: 0.9rem; }
+
+    .story {
+      background: rgba(0,0,0,0.28);
+      border: 2px solid #3a4a62;
+      padding: 16px;
+      color: var(--mist);
+      font-size: 0.92rem;
+    }
+
+    .story p + p { margin-top: 12px; }
+
+    .replay {
+      appearance: none;
+      font: inherit;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: transparent;
+      border: 3px solid var(--amber);
+      color: var(--amber);
+      cursor: pointer;
+    }
+
+    .replay:hover { background: rgba(230, 179, 90, 0.12); }
+
+    .bgm-badge {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 5;
+      font-size: 0.7rem;
+      color: var(--mist);
+      background: rgba(0,0,0,0.55);
+      border: 2px solid #3a4a62;
+      padding: 4px 8px;
+      display: none;
+    }
+
+    .bgm-badge.on { display: block; }
+  </style>
 </head>
 <body>
+      <audio id="bgm" src="https://raw.githubusercontent.com/yermigionic-web/mcs/main/Offside.mp3" loop preload="auto"></audio>
+  <div class="rain" aria-hidden="true"></div>
+  <div class="bgm-badge" id="bgmBadge">♪ BGM ON · OFFSIDE</div>
 
-    <div class="card-container">
-        <div class="char-visual">
-            <img id="charImage" src="https://raw.githubusercontent.com/yermigionic-web/E/refs/heads/main/KakaoTalk_20260130_210446451.jpg" alt="Character">
+  <main class="app">
+    <!-- 1. SPLASH -->
+    <section class="screen active" id="screen-splash" role="button" tabindex="0" aria-label="터치하여 시작">
+      <div class="logo-wrap">
+        <div class="logo-mark">
+          <div class="ph">
+            <img
+              src="https://raw.githubusercontent.com/yermigionic-web/mcs/main/drinklogo.png"
+              alt="The Offside Trap logo"
+            >
+          </div>
+        </div>
+        <div class="logo-title">술에 취하면 안 돼!</div>
+        <div class="logo-sub">LOCATED IN MANCHESTER</div>
+        <div class="manchester-strip">
+          <span class="chip">RAINY NIGHT</span>
+          <span class="chip">NO SONG REQUESTS</span>
+          <span class="chip">SIP IT SLOW</span>
+        </div>
+        <div class="blink">▶ 마셔라 마셔라 </div>
+      </div>
+    </section>
+
+    <!-- 2. ORDER -->
+    <section class="screen" id="screen-order">
+      <div class="pixel-panel">
+        <div class="tag">ORDER WINDOW</div>
+        <h2 style="font-size:1.15rem;margin-bottom:6px;">뭐 마실래요?</h2>
+        <p style="color:var(--mist);font-size:0.9rem;">메뉴판이 짧아요. 선택지가 적어서 다행인 밤이죠.</p>
+        <div class="menu-grid" id="menuGrid"></div>
+        <p class="hint">한 잔만 주문할 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- 3. GREETING DIALOGUE -->
+    <section class="screen" id="screen-greet">
+      <div class="dialogue-layout">
+        <div class="portrait">
+          <div class="neon" aria-hidden="true"></div>
+          <div class="ph-label">
+            <img
+              src="https://raw.githubusercontent.com/yermigionic-web/mcs/main/offside1.png"
+              alt="Sloane"
+            >
+          </div>
+        </div>
+        <div class="textbox clickable" id="greetBox" tabindex="0">
+          <div class="speaker" id="greetSpeaker">SLOANE</div>
+          <div class="line" id="greetLine"></div>
+          <div class="continue">▼</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MIX -->
+    <section class="screen" id="screen-mix">
+      <div class="pixel-panel">
+        <div class="mix-header">
+          <div>
+            <div class="tag">BEHIND THE BAR</div>
+            <div id="mixTitle" style="font-size:1.05rem;"></div>
+          </div>
+          <div class="recipe-box">
+            <strong id="recipeName">RECIPE</strong>
+            <div class="recipe-steps" id="recipeSteps"></div>
+          </div>
         </div>
 
-        <div class="char-content">
-            <div class="location-tag">📍 The Offside Trap, MANCHESTER</div>
-            <h1 id="charName">슬론 워커 (Sloane Walker)</h1>
-            
-            <div class="dialogue-box" id="dialogueText">
-                "What's good, Love? Sip it slow. It's not a race." (어서 와, 자기. 천천히 마셔요. 급할 거 없으니까.)
-            </div>
+        <div class="cabinet" id="cabinet" aria-label="술병 찬장"></div>
 
-            <div class="interaction-grid">
-                <button class="btn-action" onclick="interact('talk')">💬 카드 주기</button>
-                <button class="btn-action" onclick="interact('drink')">☕ 저 처음이에요</button>
-                <button class="btn-action" onclick="interact('listen')">🎧 음악 바꾸기</button>
-                <button class="btn-action" onclick="interact('observe')">🔍 관찰하기</button>
-                
-            </div>
-            
-            <div class="bio-section">
-                <div class="bio-header">A page of Sloane Walker</div>
-                
-                <div class="profile-grid">
-                    <div class="profile-item">
-                        <span class="profile-label">OCCUPATION</span>
-                        <span class="profile-value">The offside Trap의 올타임 바텐더</span>
-                    </div>
-                    <div class="profile-item">
-                        <span class="profile-label">AGE</span>
-                        <span class="profile-value">31세</span>
-                    </div>
-                    <div class="profile-item">
-                        <span class="profile-label">HEIGHT</span>
-                        <span class="profile-value">168cm</span>
-                    </div>
-                    <div class="profile-item">
-                        <span class="profile-label">MOOD</span>
-                        <span class="profile-value">나른함, 시금털털함</span>
-                    </div>
-                </div>
-
-                <div class="story-text">
-                    "Slow down. Drinks never run away."<br><br>
-                    그녀는 매우 바쁩니다. 그러니까 매우 매우 매우 바쁩니다. 당신과 대화하면서도 끝없이 럼 앤 코크라든가 럼 앤 진저라든가 하는 것들을 제작하고 있으니 대화가 쉽지만은 않겠네요.<br>펍 바깥에서 그녀를 만나려면 선약이 필요하다는 점을 잊지 마세요. 그렇지 않으면... 10초 내로 도망가는 슬론 워커 따위의 진귀한 구경을 할 수 있을지도!
-                </div>
-            </div>
+        <div class="bar-top">
+          <div class="glass-stage" id="glassStage">
+            <svg class="drink-glass" viewBox="0 0 90 140" aria-hidden="true">
+              <defs>
+                <clipPath id="glassClip">
+                  <path d="M22 28 L28 118 Q45 128 62 118 L68 28 Z"/>
+                </clipPath>
+              </defs>
+              <path d="M18 22 H72 L68 28 H22 Z" fill="#2a3548"/>
+              <path d="M22 28 L28 118 Q45 128 62 118 L68 28 Z"
+                    fill="none" stroke="#9eb0c8" stroke-width="3"/>
+              <g clip-path="url(#glassClip)">
+                <rect id="liquid1" x="22" y="118" width="46" height="0" fill="#7a9a6a"/>
+                <rect id="liquid2" x="22" y="118" width="46" height="0" fill="#c45a3a"/>
+              </g>
+              <ellipse cx="45" cy="28" rx="23" ry="5" fill="rgba(180,210,230,0.2)"/>
+            </svg>
+            <div class="complete-burst" id="completeBurst">DRINK READY<br>★</div>
+          </div>
+          <div style="min-width:140px;color:var(--mist);font-size:0.8rem;line-height:1.45;">
+            레시피 순서대로<br>병을 터치하세요.<br><br>
+            틀린 병을 고르면<br>슬론이 한숨을 쉽니다.
+          </div>
         </div>
-    </div>
+        <div class="mix-feedback" id="mixFeedback">찬장에서 재료를 집어 보세요.</div>
+      </div>
+    </section>
 
-    <script>
-        function interact(type) {
-            const display = document.getElementById('dialogueText');
-            
-            if(type === 'talk') {
-                display.innerText = '"Alright. Open or closed on this, Love?" (알았어. 이름으로 달아 둘래요, 아니면 이 잔만?)';
-            } else if(type === 'drink') {
-                display.innerText = '"And let me see that ID before you touch anything. Rest assured, they say." (그럼 아무것도 손대지 말고 신분증부터 먼저 봅시다. 확신이 필요하다고들 하잖아요.)';
-            } else if(type === 'listen') {
-                display.innerText = '"Currently not accepting song request. Part of the rule. Well, almost."(음악 신청은 안 받고 있는데요. 그게 규칙이라. 뭐, 거의.)';
-            } else if(type === 'observe') {
-                display.innerText = '슬론은 바빠 보입니다. 손이 빠르게 움직이는데도 평정을 잃지 않는 태도가 눈에 띄어요.';
-            }
-        }
-    </script>
+    <!-- 5. OUTRO DIALOGUE -->
+    <section class="screen" id="screen-outro">
+      <div class="dialogue-layout">
+        <div class="portrait">
+          <div class="neon" aria-hidden="true"></div>
+          <div class="ph-label">
+            <img
+              src="https://raw.githubusercontent.com/yermigionic-web/mcs/main/offside2.png"
+              alt="Sloane"
+            >
+          </div>
+        </div>
+        <div class="textbox clickable" id="outroBox" tabindex="0">
+          <div class="speaker">SLOANE</div>
+          <div class="line" id="outroLine"></div>
+          <div class="continue">▼</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROFILE -->
+    <section class="screen" id="screen-profile">
+      <div class="pixel-panel profile-layout">
+        <div class="tag">WHO IS SLOANE?</div>
+        <div class="profile-hero">
+          <div class="profile-art">
+            <img
+              src="https://raw.githubusercontent.com/yermigionic-web/mcs/main/offside3.png"
+              alt="Sloane Walker"
+            >
+          </div>
+          <div class="profile-meta">
+            <h1>슬론 워커</h1>
+            <div class="aka">Sloane Walker · All-time Bartender</div>
+            <div class="stats">
+              <div class="stat"><span class="k">OCCUPATION</span><span class="v">The Offside Trap</span></div>
+              <div class="stat"><span class="k">AGE</span><span class="v">31</span></div>
+              <div class="stat"><span class="k">HEIGHT</span><span class="v">168cm</span></div>
+              <div class="stat"><span class="k">MOOD</span><span class="v">나른 · 시금털털</span></div>
+              <div class="stat"><span class="k">CITY</span><span class="v">Manchester</span></div>
+              <div class="stat"><span class="k">RULE</span><span class="v">No song requests</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="story">
+          <p>"Slow down. Drinks never run away."</p>
+          <p>
+            그녀는 매우 바쁩니다. 그러니까 매우 매우 매우 바쁩니다.
+            당신과 대화하면서도 끝없이 럼 앤 코크라든가 럼 앤 진저라든가 하는 것들을 만들고 있으니,
+            대화가 쉽지만은 않겠네요.
+          </p>
+          <p>
+            펍 바깥에서 그녀를 만나려면 선약이 필요하다는 점을 잊지 마세요.
+            그렇지 않으면… 10초 내로 도망가는 슬론 워커 따위의 진귀한 구경을 할 수 있을지도.
+          </p>
+          <p id="orderNote" style="color:var(--amber);"></p>
+        </div>
+        <button type="button" class="replay" id="btnReplay">▶ 다시 한 잔 하기</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MENU = [
+      {
+        id: "gt",
+        en: "GIN & TONIC",
+        ko: "진 토닉",
+        desc: "진 + 토닉. 비가 올 때 더 잘 어울림.",
+        recipe: ["gin", "tonic"],
+        colors: ["#7a9e7a", "#c8e0d8"],
+        greet: [
+          { speaker: "SLOANE", text: "진 토닉? 괜찮은 선택이에요, Love.\n비가 창문 두드리는 소리랑 잘 맞거든요." },
+          { speaker: "SLOANE", text: "자. 이번엔 당신이 따라 해 봐요.\n순서는 간단해요. 망치면… 내가 다시 만들겠지만." }
+        ],
+        outro: [
+          { speaker: "SLOANE", text: "오. 생각보다 깔끔하네요.\n손님용 앞치마는 안 빌려줄 거니까 기대는 말고." },
+          { speaker: "SLOANE", text: "천천히 마셔요. 맨체스터의 밤은 길어요.\n그리고 나는 아직도 바빠요." }
+        ]
+      },
+      {
+        id: "sd",
+        en: "SCREWDRIVER",
+        ko: "스크루드라이버",
+        desc: "보드카 + 오렌지. 아침인 척하기 좋은 잔.",
+        recipe: ["vodka", "oj"],
+        colors: ["#d8d8e0", "#e09030"],
+        greet: [
+          { speaker: "SLOANE", text: "스크루드라이버?\n아침 대용으로 시키시는 분들 은근 많아요." },
+          { speaker: "SLOANE", text: "농담 아닌데.\n보드카 먼저, 주스 나중에. 'Kay?" }
+        ],
+        outro: [
+          { speaker: "SLOANE", text: "완성. 비타민이 있다고 건강한 건 아니에요.\n그래도 색은 예뻐졌네요." },
+          { speaker: "SLOANE", text: "다음에 또 오면, 그때는 내가 말아 주지.\n오늘은 수고했어요, Love." }
+        ]
+      },
+      {
+        id: "rc",
+        en: "RUM & COKE",
+        ko: "럼 앤 코크",
+        desc: "럼 + 콜라. 슬롯의 손이 제일 바쁜 단골 메뉴.",
+        recipe: ["rum", "cola"],
+        colors: ["#8a4a2a", "#2a1810"],
+        greet: [
+          { speaker: "SLOANE", text: "럼 앤 코크. 예측 가능해서 좋아요.\n예측 가능한 것도 좀 필요하거든요." },
+          { speaker: "SLOANE", text: "찬장에서 럼, 그다음 콜라.\n내가 평소에 만드는 속도로 하려면… 5년은 굴러야 할 걸." }
+        ],
+        outro: [
+          { speaker: "SLOANE", text: "음. 합격점에 가까운 실패… 아니, 합격.\n농담. 마실 만해요." },
+          { speaker: "SLOANE", text: "카드로 달아둘까요, 아니면 분할로?\n…아, 지금은 체험이니까 그냥 가져가요." }
+        ]
+      },
+      {
+        id: "wg",
+        en: "WHISKEY GINGER",
+        ko: "위스키 진저",
+        desc: "위스키 + 진저에일. 목 넘김이 긴 맨체스터식 위로.",
+        recipe: ["whiskey", "ginger"],
+        colors: ["#c47a28", "#e0c070"],
+        greet: [
+          { speaker: "SLOANE", text: "위스키 진저. 목이 칼칼할 때 좋은 잔이죠.\n맨체스터 바람은 늘 칼칼하니까." },
+          { speaker: "SLOANE", text: "위스키를 먼저 따르고, 진저에일을 올려요.\n거품이 넘치면… 아직 애네." }
+        ],
+        outro: [
+          { speaker: "SLOANE", text: "봐요. 술이 도망가진 않죠?\n당신이 서두른 것뿐이에요." },
+          { speaker: "SLOANE", text: "오늘은 여기까지. 나는 다시 바빠질 테니,\n천천히 쉬다 가요." }
+        ]
+      }
+    ];
+
+    const BOTTLES = [
+      { id: "gin", label: "GIN", color: "#6a9a6a", cap: "#d8d8d0" },
+      { id: "vodka", label: "VODKA", color: "#c8d0dc", cap: "#e8e8f0" },
+      { id: "rum", label: "RUM", color: "#8a4a22", cap: "#c8a060" },
+      { id: "whiskey", label: "WHISKEY", color: "#c47a28", cap: "#5a3a18" },
+      { id: "tonic", label: "TONIC", color: "#a8d0c8", cap: "#4a7a72" },
+      { id: "oj", label: "ORANGE", color: "#e09030", cap: "#a85810" },
+      { id: "cola", label: "COLA", color: "#2a1810", cap: "#8a2020" },
+      { id: "ginger", label: "GINGER", color: "#e0c070", cap: "#8a6020" }
+    ];
+
+    const LABEL = {
+      gin: "진", vodka: "보드카", rum: "럼", whiskey: "위스키",
+      tonic: "토닉", oj: "오렌지", cola: "콜라", ginger: "진저에일"
+    };
+
+    const state = {
+      drink: null,
+      greetIdx: 0,
+      outroIdx: 0,
+      step: 0,
+      bgmStarted: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      $(id).classList.add("active");
+    }
+
+    /* —— BGM —— */
+    function startBgm() {
+      if (state.bgmStarted) return;
+      const bgm = $("bgm");
+      if (!bgm) return;
+      bgm.volume = 0.45;
+      const play = bgm.play();
+      if (play && typeof play.then === "function") {
+        play.then(() => {
+          state.bgmStarted = true;
+          $("bgmBadge").classList.add("on");
+        }).catch(() => {
+          /* autoplay blocked — ignore; user already clicked splash */
+        });
+      } else {
+        state.bgmStarted = true;
+        $("bgmBadge").classList.add("on");
+      }
+    }
+
+    /* —— SVG bottle —— */
+    function bottleSvg(b) {
+      return `
+        <svg width="48" height="72" viewBox="0 0 48 72" aria-hidden="true">
+          <rect x="18" y="4" width="12" height="8" fill="${b.cap}"/>
+          <rect x="16" y="12" width="16" height="6" fill="#3a4a62"/>
+          <path d="M14 18 H34 L38 66 H10 Z" fill="${b.color}" stroke="#0c1016" stroke-width="2"/>
+          <rect x="18" y="28" width="12" height="14" fill="rgba(0,0,0,0.25)"/>
+          <rect x="20" y="20" width="4" height="40" fill="rgba(255,255,255,0.15)"/>
+        </svg>`;
+    }
+
+    function buildMenu() {
+      const grid = $("menuGrid");
+      grid.innerHTML = "";
+      MENU.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "menu-card";
+        btn.innerHTML = `<span class="en">${m.en}</span><span class="ko">${m.ko}</span><span class="desc">${m.desc}</span>`;
+        btn.addEventListener("click", () => startOrder(m));
+        grid.appendChild(btn);
+      });
+    }
+
+    function startOrder(drink) {
+      state.drink = drink;
+      state.greetIdx = 0;
+      state.outroIdx = 0;
+      state.step = 0;
+      showScreen("screen-greet");
+      renderGreet();
+    }
+
+    function renderGreet() {
+      const line = state.drink.greet[state.greetIdx];
+      $("greetSpeaker").textContent = line.speaker;
+      $("greetLine").textContent = line.text;
+    }
+
+    function advanceGreet() {
+      state.greetIdx += 1;
+      if (state.greetIdx >= state.drink.greet.length) {
+        enterMix();
+        return;
+      }
+      renderGreet();
+    }
+
+    function enterMix() {
+      const d = state.drink;
+      state.step = 0;
+      $("mixTitle").textContent = `${d.ko} 만들기`;
+      $("recipeName").textContent = `RECIPE · ${d.en}`;
+      renderRecipeSteps();
+      buildCabinet();
+      resetGlass();
+      $("mixFeedback").className = "mix-feedback";
+      $("mixFeedback").textContent = "찬장에서 재료를 집어 보세요.";
+      $("glassStage").classList.remove("complete");
+      showScreen("screen-mix");
+    }
+
+    function renderRecipeSteps() {
+      const box = $("recipeSteps");
+      box.innerHTML = "";
+      state.drink.recipe.forEach((id, i) => {
+        const span = document.createElement("span");
+        span.className = "step-pill" + (i < state.step ? " done" : i === state.step ? " current" : "");
+        span.textContent = `${i + 1}. ${LABEL[id]}`;
+        box.appendChild(span);
+      });
+    }
+
+    function buildCabinet() {
+      const cab = $("cabinet");
+      cab.innerHTML = "";
+      BOTTLES.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bottle-btn";
+        btn.dataset.id = b.id;
+        btn.innerHTML = `${bottleSvg(b)}<span class="label">${b.label}</span>`;
+        btn.addEventListener("click", () => onBottle(b.id, btn));
+        cab.appendChild(btn);
+      });
+    }
+
+    function resetGlass() {
+      ["liquid1", "liquid2"].forEach((id) => {
+        const el = $(id);
+        el.setAttribute("height", "0");
+        el.setAttribute("y", "118");
+      });
+    }
+
+    function pourLayer(index, color) {
+      const el = $(index === 0 ? "liquid1" : "liquid2");
+      el.setAttribute("fill", color);
+      const targetH = 36;
+      const baseY = 118 - targetH * (index + 1);
+      el.setAttribute("y", String(baseY));
+      el.setAttribute("height", String(targetH));
+    }
+
+    function onBottle(id, btn) {
+      const need = state.drink.recipe[state.step];
+      if (!need) return;
+
+      if (id !== need) {
+        btn.classList.remove("wrong");
+        void btn.offsetWidth;
+        btn.classList.add("wrong");
+        $("mixFeedback").className = "mix-feedback err";
+        $("mixFeedback").textContent = "슬롯: \"…그거 아니에요. 레시피 다시 봐요.\"";
+        return;
+      }
+
+      pourLayer(state.step, state.drink.colors[state.step]);
+      state.step += 1;
+      renderRecipeSteps();
+      $("mixFeedback").className = "mix-feedback ok";
+      $("mixFeedback").textContent = state.step < state.drink.recipe.length
+        ? `좋아요. 다음은 ${LABEL[state.drink.recipe[state.step]]}.`
+        : "잔이 찼어요.";
+
+      if (state.step >= state.drink.recipe.length) {
+        finishMix();
+      }
+    }
+
+    function finishMix() {
+      document.querySelectorAll(".bottle-btn").forEach((b) => { b.disabled = true; });
+      $("glassStage").classList.add("complete");
+      $("mixFeedback").className = "mix-feedback ok";
+      $("mixFeedback").textContent = "완성! 화면을 터치하면 슬론과 이어서 대화합니다.";
+      $("mixFeedback").style.cursor = "pointer";
+
+      let armed = false;
+      const go = () => {
+        if (!armed) return;
+        armed = false;
+        document.removeEventListener("click", go, true);
+        $("mixFeedback").style.cursor = "";
+        startOutro();
+      };
+      setTimeout(() => {
+        armed = true;
+        document.addEventListener("click", go, true);
+      }, 500);
+    }
+
+    function startOutro() {
+      state.outroIdx = 0;
+      showScreen("screen-outro");
+      renderOutro();
+    }
+
+    function renderOutro() {
+      $("outroLine").textContent = state.drink.outro[state.outroIdx].text;
+    }
+
+    function advanceOutro() {
+      state.outroIdx += 1;
+      if (state.outroIdx >= state.drink.outro.length) {
+        showProfile();
+        return;
+      }
+      renderOutro();
+    }
+
+    function showProfile() {
+      $("orderNote").textContent =
+        `오늘 당신 잔: ${state.drink.ko} (${state.drink.en}). 슬롯의 시프트 노트에 작게 적혀 있습니다.`;
+      showScreen("screen-profile");
+    }
+
+    function resetAll() {
+      state.drink = null;
+      state.greetIdx = 0;
+      state.outroIdx = 0;
+      state.step = 0;
+      showScreen("screen-order");
+    }
+
+    /* events */
+    function enterFromSplash() {
+      startBgm();
+      showScreen("screen-order");
+    }
+
+    $("screen-splash").addEventListener("click", enterFromSplash);
+    $("screen-splash").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        enterFromSplash();
+      }
+    });
+
+    $("greetBox").addEventListener("click", advanceGreet);
+    $("greetBox").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advanceGreet(); }
+    });
+
+    $("outroBox").addEventListener("click", advanceOutro);
+    $("outroBox").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advanceOutro(); }
+    });
+
+    $("btnReplay").addEventListener("click", resetAll);
+
+    buildMenu();
+  </script>
 </body>
-
 </html>
